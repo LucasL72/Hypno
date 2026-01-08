@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expérience Pentagone</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f4f7f6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #app-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .hidden { display: none; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 1rem;
+        }
+        .option-btn:hover {
+            border-color: var(--accent);
+            background-color: #ebf5fb;
+        }
+        #progress {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #result-letter {
+            font-size: 8rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+        h2 { margin-top: 0; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="start-screen">
+        <h1>Expérience Pentagone</h1>
+        <p>Répondez instinctivement à 15 situations quotidiennes.</p>
+        <button class="option-btn" style="text-align:center; background: var(--accent); color:white;" onclick="startQuiz()">Commencer le test</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="progress">Question 1 / 15</div>
+        <h2 id="question-text">Chargement...</h2>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="loading-screen" class="hidden">
+        <p id="loading-text">Analyse de vos points de bascule en cours...</p>
+        <div class="loader"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <p>VOTRE PROFIL EST :</p>
+        <div id="result-letter">?</div>
+        <p style="font-size: 0.9rem; color: #7f8c8d;">Gardez précieusement cette lettre.<br>L'animateur vous révélera bientôt sa signification.</p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Un projet prend du retard à cause d'une erreur collective.", opts: [{t: "On s'en fiche non ? Café ?", v: "D"}, {t: "Qui a fait ça ? Responsable ?", v: "I"}, {t: "L'important est de rester soudés.", v: "C"}, {t: "Statistiquement prévisible.", v: "O"}, {t: "C'est sans doute de ma faute.", v: "E"}] },
+        { q: "On vous fait une critique injuste en public.", opts: [{t: "Analyse froide de l'illogisme.", v: "O"}, {t: "Cadrage ferme immédiat.", v: "I"}, {t: "Chercher à apaiser l'autre.", v: "C"}, {t: "S'excuser du dérangement.", v: "E"}, {t: "Faire une blague pour détendre.", v: "D"}] },
+        { q: "Lors d'un dîner, un conflit éclate entre amis.", opts: [{t: "Se sentir mal à l'aise, de trop.", v: "E"}, {t: "Trouver un terrain d'entente.", v: "C"}, {t: "Exiger qu'ils cessent.", v: "I"}, {t: "Lancer une anecdote drôle.", v: "D"}, {t: "Observer silencieusement.", v: "O"}] },
+        { q: "Vous arrivez 10 minutes en retard.", opts: [{t: "Expliquer les facteurs externes.", v: "O"}, {t: "Arriver avec un grand sourire.", v: "D"}, {t: "Demander si ça a perturbé.", v: "C"}, {t: "Entrer et commencer direct.", v: "I"}, {t: "Se confondre en excuses.", v: "E"}] },
+        { q: "Quel est votre rapport aux règles ?", opts: [{t: "Garantie de bienveillance.", v: "C"}, {t: "Application stricte ou chaos.", v: "I"}, {t: "Peur d'en enfreindre une.", v: "E"}, {t: "Improviser autour.", v: "D"}, {t: "Structure logique nécessaire.", v: "O"}] },
+        { q: "Un collaborateur pleure dans votre bureau.", opts: [{t: "Essayer de le faire rire.", v: "D"}, {t: "Lui dire de se reprendre.", v: "I"}, {t: "Écouter avec bienveillance.", v: "C"}, {t: "Attendre la fin de la réaction.", v: "O"}, {t: "Se sentir coupable.", v: "E"}] },
+        { q: "Comment exprimez-vous un désaccord ?", opts: [{t: "Souligner les points d'accord.", v: "C"}, {t: "Démonstration logique.", v: "O"}, {t: "Utiliser l'ironie.", v: "D"}, {t: "Affirmation péremptoire.", v: "I"}, {t: "Hésiter de peur de blesser.", v: "E"}] },
+        { q: "Dans un groupe, votre place est :", opts: [{t: "L'expert technique.", v: "O"}, {t: "Le leader décisionnaire.", v: "I"}, {t: "L'apporteur d'énergie.", v: "D"}, {t: "Le garant de l'entente.", v: "C"}, {t: "En retrait, discret.", v: "E"}] },
+        { q: "Votre pire crainte en interaction :", opts: [{t: "S'ennuyer ou lourdeur.", v: "D"}, {t: "Créer un conflit.", v: "C"}, {t: "Perdre le contrôle.", v: "I"}, {t: "Être rejeté ou jugé.", v: "E"}, {t: "Paraître illogique.", v: "O"}] },
+        { q: "Prendre une décision qui va déplaire :", opts: [{t: "Trancher vite : C'est ainsi.", v: "I"}, {t: "Rapport risques/bénéfices.", v: "O"}, {t: "Expliquer et consoler.", v: "C"}, {t: "Faire une pirouette.", v: "D"}, {t: "Retarder l'échéance.", v: "E"}] },
+        { q: "Quel compliment vous touche le plus ?", opts: [{t: "Ton autorité naturelle.", v: "I"}, {t: "Ta précision chirurgicale.", v: "O"}, {t: "Ton dévouement.", v: "C"}, {t: "On ne s'ennuie jamais !", v: "D"}, {t: "Ton humilité.", v: "E"}] },
+        { q: "Face à une panne technique :", opts: [{t: "Penser qu'on a fait une erreur.", v: "E"}, {t: "Chercher le coupable.", v: "I"}, {t: "Passer à autre chose.", v: "D"}, {t: "Lire le manuel.", v: "O"}, {t: "S'excuser de l'impact.", v: "C"}] },
+        { q: "Votre langage corporel :", opts: [{t: "Droit, figé, peu expressif.", v: "O"}, {t: "Agité, en mouvement.", v: "D"}, {t: "Buste en avant, index pointé.", v: "I"}, {t: "Incliné vers l'autre, sourire.", v: "C"}, {t: "Épaules rentrées.", v: "E"}] },
+        { q: "Rapport au silence :", opts: [{t: "Utile pour traiter l'info.", v: "O"}, {t: "Insupportable, faire du bruit.", v: "D"}, {t: "Le briser pour commander.", v: "I"}, {t: "Laisser l'espace à l'autre.", v: "C"}, {t: "Angoissant, peur du jugement.", v: "E"}] },
+        { q: "Votre rôle en un mot :", opts: [{t: "Médiateur.", v: "C"}, {t: "Expert.", v: "O"}, {t: "Pilote.", v: "I"}, {t: "Étincelle.", v: "D"}, {t: "Soutien.", v: "E"}] }
+    ];
+
+    let currentQ = 0;
+    let scores = { I: 0, E: 0, O: 0, D: 0, C: 0 };
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQ < questions.length) {
+            const qData = questions[currentQ];
+            document.getElementById('progress').innerText = `Question ${currentQ + 1} / 15`;
+            document.getElementById('question-text').innerText = qData.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            qData.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.t;
+                btn.onclick = () => selectOption(opt.v);
+                container.appendChild(btn);
+            });
+        } else {
+            showLoading();
+        }
+    }
+
+    function selectOption(val) {
+        scores[val]++;
+        currentQ++;
+        showQuestion();
+    }
+
+    function showLoading() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('loading-screen').classList.remove('hidden');
+        
+        setTimeout(() => {
+            showResult();
+        }, 3000);
+    }
+
+    function showResult() {
+        document.getElementById('loading-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        let topLetter = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        document.getElementById('result-letter').innerText = topLetter;
+    }
+</script>
+
+</body>
+</html>
